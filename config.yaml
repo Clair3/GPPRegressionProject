@@ -1,0 +1,127 @@
+wandb:
+  project: GPPRegression
+
+dataset:
+
+  # ----------------------------------------------------------
+  # Dataset
+  # ----------------------------------------------------------
+
+  path: "/Net/Groups/BGI/tscratch/crobin/ContrastiveEarthnetProject/datasets/GPP_dataset/GPP_weather_daily_normalized.zarr"
+
+  sampling_days: 1
+
+  # ----------------------------------------------------------
+  # Input variables
+  # ----------------------------------------------------------
+
+  features:
+    - "EVI"
+    - "LST_Day"
+    - "P_sum"
+    - "SW_IN_min"
+    - "SW_IN_max"
+    - "TA_min"
+    - "TA_max"
+    - "VPD_min"
+    - "VPD_max"
+
+  # ----------------------------------------------------------
+  # Prediction target
+  # ----------------------------------------------------------
+
+  target: "GPP_p90"
+
+  # ----------------------------------------------------------
+  # Sequence configuration
+  # ----------------------------------------------------------
+
+  context_days: 365
+  prediction_days: 30
+  stride_days: 15
+
+  # ----------------------------------------------------------
+  # Split definition
+  # ----------------------------------------------------------
+
+  splits:
+
+    train:
+      site_group: "training"
+      start: "1989-01-01"
+      end: "2017-12-31"
+
+    temporal_validation:
+      site_group: "training"
+      start: "2018-01-01"
+      end: "2019-12-31"
+
+    spatial_validation:
+      site_group: "spatial"
+      start: "2018-01-01"
+      end: "2019-12-31"
+
+    temporal_test:
+      site_group: "training"
+      start: "2020-01-01"
+      end: "2023-12-31"
+
+    spatial_test:
+      site_group: "spatial"
+      start: "2020-01-01"
+      end: "2023-12-31"
+
+
+# ============================================================
+# MODEL
+# ============================================================
+
+model:
+  d_model: 128
+  num_heads: 4
+  num_layers: 1
+  dropout: 0.005
+
+  # Feed-forward expansion inside Transformer blocks
+  dim_feedforward: 128
+
+  # Number of temporal mixing blocks after cross attention
+  mixer_layers: 2
+
+  # MLP hidden dimension in mixer
+  mixer_hidden_dim: 128
+
+
+# ============================================================
+# TRAINING
+# ============================================================
+
+training:
+
+  batch_size: 32
+  num_workers: 16
+
+  max_epochs: 50
+  lr: 0.0001
+  weight_decay: 0.01
+
+  warmup_fraction: 0.05
+
+  gradient_clip_val: 1.0
+
+  gpu_device: 0
+
+  precision: "16-mixed"
+
+  patience: 20
+
+  seed: 42
+
+
+# ============================================================
+# OUTPUT
+# ============================================================
+
+output:
+
+  directory: "/Net/Groups/BGI/tscratch/crobin/GPPRegressionProject/outputs"
